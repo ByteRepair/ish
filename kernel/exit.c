@@ -50,8 +50,12 @@ noreturn void do_exit(int status) {
     }
 
     // release all our resources
+    // general_lock, as in exec: procfs may be reading this mm from another thread
+    lock(&current->general_lock);
     mm_release(current->mm);
     current->mm = NULL;
+    current->mem = NULL;
+    unlock(&current->general_lock);
     fdtable_release(current->files);
     current->files = NULL;
     fs_info_release(current->fs);
