@@ -271,6 +271,9 @@ int poll_wait(struct poll *poll_, poll_callback_t callback, void *context, struc
                     list_remove(&poll_fd->polls);
                     list_remove(&poll_fd->fds);
                     free(poll_fd);
+                    // Freed: the edge-triggered bookkeeping below would write
+                    // into it (EPOLLET|EPOLLONESHOT), corrupting the heap.
+                    continue;
                 }
 
                 if (poll_fd->types & POLL_EDGETRIGGERED) {
