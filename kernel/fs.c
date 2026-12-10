@@ -650,6 +650,8 @@ dword_t sys_pwritev2(fd_t fd_no, addr_t iovec_addr, dword_t iovec_count, off_t_ 
     STRACE("pwritev2(%d, %#x, %d, %lld, %#x)", fd_no, iovec_addr, iovec_count, (long long)off, flags);
     if (flags != 0)
         return _EOPNOTSUPP;
+    if (off == -1) // at the file's own position, as writev does
+        return sys_writev(fd_no, iovec_addr, iovec_count);
     return sys_pwritev(fd_no, iovec_addr, iovec_count, off);
 }
 
@@ -696,6 +698,8 @@ dword_t sys_preadv2(fd_t fd_no, addr_t iovec_addr, dword_t iovec_count, off_t_ o
     STRACE("preadv2(%d, %#x, %d, %lld, %#x)", fd_no, iovec_addr, iovec_count, (long long)off, flags);
     if (flags != 0)
         return _EOPNOTSUPP;
+    if (off == -1) // at the file's own position, as readv does
+        return sys_readv(fd_no, iovec_addr, iovec_count);
     return sys_preadv(fd_no, iovec_addr, iovec_count, off);
 }
 
